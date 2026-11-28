@@ -1,0 +1,52 @@
+<svg width="1120" height="340" viewBox="0 0 1120 340" fill="none" role="img" aria-labelledby="tlDarkTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="tlDarkTitle">Task status lifecycle showing creation in pending and bidirectional transitions between pending, in_progress, and done</title>
+  <defs>
+    <linearGradient id="tlDarkBg" x1="0" y1="0" x2="1120" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <pattern id="tlDarkGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+    <marker id="tlDarkArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#818CF8"/>
+    </marker>
+    <marker id="tlDarkArrowRes" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="340" rx="16" fill="url(#tlDarkBg)"/>
+  <rect width="1120" height="340" rx="16" fill="url(#tlDarkGrid)"/>
+
+  <rect x="32" y="138" width="174" height="64" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="52" cy="160" r="5" fill="#818CF8"/>
+  <text x="65" y="164" fill="#F8FAFC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="700">POST /tasks</text>
+  <text x="52" y="186" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11.5" font-weight="400">Always starts pending</text>
+  <line x1="206" y1="170" x2="260" y2="170" stroke="#818CF8" stroke-width="2" marker-end="url(#tlDarkArrow)"/>
+  <line x1="458" y1="156" x2="550" y2="156" stroke="#818CF8" stroke-width="2" marker-end="url(#tlDarkArrow)"/>
+  <line x1="552" y1="184" x2="460" y2="184" stroke="#818CF8" stroke-width="2" marker-end="url(#tlDarkArrow)"/>
+  <line x1="748" y1="156" x2="840" y2="156" stroke="#818CF8" stroke-width="2" marker-end="url(#tlDarkArrow)"/>
+  <line x1="842" y1="184" x2="750" y2="184" stroke="#818CF8" stroke-width="2" marker-end="url(#tlDarkArrow)"/>
+  <path d="M 360 131 C 360 40, 940 40, 940 127" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#tlDarkArrow)"/>
+  <rect x="514" y="48" width="272" height="28" rx="14" fill="#1E1B4B" stroke="#4F46E5" stroke-width="1.2"/>
+  <text x="650" y="66" text-anchor="middle" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">PATCH /tasks/{task_id} · advance</text>
+  <path d="M 940 209 C 940 300, 360 300, 360 213" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#tlDarkArrow)"/>
+  <rect x="514" y="264" width="272" height="28" rx="14" fill="#0B1120" stroke="#334155" stroke-width="1.2"/>
+  <text x="650" y="282" text-anchor="middle" fill="#CBD5E1" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">PATCH /tasks/{task_id} · reopen</text>
+  <rect x="264" y="131" width="192" height="78" rx="14" fill="#0B1120" stroke="#818CF8" stroke-width="2"/>
+  <rect x="284" y="146" width="118" height="26" rx="13" fill="#312E81"/>
+  <circle cx="298" cy="159" r="4.5" fill="#818CF8"/>
+  <text x="310" y="163" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="700">pending</text>
+  <text x="286" y="191" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="500">Initial state</text>
+  <rect x="554" y="131" width="192" height="78" rx="14" fill="#0B1120" stroke="#F59E0B" stroke-width="2"/>
+  <rect x="574" y="146" width="118" height="26" rx="13" fill="#78350F"/>
+  <circle cx="588" cy="159" r="4.5" fill="#FBBF24"/>
+  <text x="600" y="163" fill="#FDE68A" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="700">in_progress</text>
+  <text x="576" y="191" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="500">Active work</text>
+  <rect x="844" y="131" width="192" height="78" rx="14" fill="#0B1120" stroke="#10B981" stroke-width="2"/>
+  <rect x="864" y="146" width="118" height="26" rx="13" fill="#064E3B"/>
+  <circle cx="878" cy="159" r="4.5" fill="#34D399"/>
+  <text x="890" y="163" fill="#6EE7B7" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="700">done</text>
+  <text x="866" y="191" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="500">Completed</text>
+</svg>

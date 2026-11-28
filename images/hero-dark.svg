@@ -1,0 +1,58 @@
+<svg width="1200" height="360" viewBox="0 0 1200 360" fill="none" role="img" aria-labelledby="heroDarkTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="heroDarkTitle">TaskFlow REST API v1.0.0 overview banner</title>
+  <defs>
+    <linearGradient id="bgDark" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <pattern id="gridDark" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-opacity="0.4" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" rx="16" fill="url(#bgDark)"/>
+  <rect width="1200" height="360" rx="16" fill="url(#gridDark)"/>
+
+  <!-- Left brand & copy -->
+  <rect x="64" y="68" width="44" height="44" rx="12" fill="#6366F1"/>
+  <path d="M76 83H87M76 90H96M76 97H90" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="94" cy="83" r="2.6" fill="#C7D2FE"/>
+  <text x="122" y="98" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="24" font-weight="700" letter-spacing="-0.02em">TaskFlow API</text>
+
+  <rect x="64" y="132" width="128" height="28" rx="14" fill="#312E81"/>
+  <text x="128" y="150" text-anchor="middle" fill="#C7D2FE" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600">REST API · v1.0.0</text>
+
+  <text x="64" y="206" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="750" letter-spacing="-0.03em">Projects &amp; tasks,</text>
+  <text x="64" y="252" fill="#818CF8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="38" font-weight="750" letter-spacing="-0.03em">cleanly orchestrated.</text>
+  <text x="64" y="294" fill="#94A3B8" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="17" font-weight="400">Create projects, track task lifecycles, and ship fast.</text>
+
+  <!-- Right API card motif -->
+  <rect x="650" y="54" width="486" height="252" rx="14" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="650" y="54" width="486" height="44" rx="14" fill="#1E293B"/>
+  <rect x="650" y="84" width="486" height="14" fill="#1E293B"/>
+  <circle cx="676" cy="76" r="5" fill="#475569"/>
+  <circle cx="694" cy="76" r="5" fill="#475569"/>
+  <circle cx="712" cy="76" r="5" fill="#475569"/>
+  <rect x="734" y="65" width="54" height="22" rx="6" fill="#4F46E5"/>
+  <text x="761" y="80" text-anchor="middle" fill="#FFFFFF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">POST</text>
+  <text x="800" y="80" fill="#E2E8F0" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="500">/tasks</text>
+  <rect x="1030" y="65" width="88" height="22" rx="6" fill="#064E3B"/>
+  <text x="1074" y="80" text-anchor="middle" fill="#6EE7B7" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="600">201 Created</text>
+
+  <text x="676" y="130" fill="#94A3B8" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">{</text>
+  <text x="696" y="156" fill="#A5B4FC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">"task_id"<tspan fill="#94A3B8">: </tspan><tspan fill="#E2E8F0">"4fffa8d7-eaee-4f34..."</tspan>,</text>
+  <text x="696" y="182" fill="#A5B4FC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">"project_id"<tspan fill="#94A3B8">: </tspan><tspan fill="#E2E8F0">"9811ce21-a60b-42cf..."</tspan>,</text>
+  <text x="696" y="208" fill="#A5B4FC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">"title"<tspan fill="#94A3B8">: </tspan><tspan fill="#E2E8F0">"Write quickstart guide"</tspan>,</text>
+  <text x="696" y="234" fill="#A5B4FC" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">"status"<tspan fill="#94A3B8">: </tspan><tspan fill="#818CF8" font-weight="600">"pending"</tspan></text>
+  <text x="676" y="260" fill="#94A3B8" font-family="'JetBrains Mono', Consolas, monospace" font-size="13">}</text>
+
+  <!-- Status pills -->
+  <rect x="676" y="274" width="76" height="20" rx="10" fill="#312E81"/>
+  <text x="714" y="288" text-anchor="middle" fill="#C7D2FE" font-family="Inter, sans-serif" font-size="11" font-weight="600">pending</text>
+  <text x="763" y="288" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">→</text>
+  <rect x="780" y="274" width="92" height="20" rx="10" fill="#78350F"/>
+  <text x="826" y="288" text-anchor="middle" fill="#FDE68A" font-family="Inter, sans-serif" font-size="11" font-weight="600">in_progress</text>
+  <text x="883" y="288" fill="#94A3B8" font-family="Inter, sans-serif" font-size="12">→</text>
+  <rect x="900" y="274" width="60" height="20" rx="10" fill="#064E3B"/>
+  <text x="930" y="288" text-anchor="middle" fill="#6EE7B7" font-family="Inter, sans-serif" font-size="11" font-weight="600">done</text>
+</svg>

@@ -1,0 +1,93 @@
+<svg width="1120" height="400" viewBox="0 0 1120 400" fill="none" role="img" aria-labelledby="dmLightTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="dmLightTitle">TaskFlow entity relationship model showing PROJECT containing zero or more TASK records</title>
+  <defs>
+    <linearGradient id="dmLightBg" x1="0" y1="0" x2="1120" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <pattern id="dmLightGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#CBD5E1" stroke-opacity="0.38" stroke-width="1"/>
+    </pattern>
+    <marker id="dmLightArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#4F46E5"/>
+    </marker>
+    <marker id="dmLightArrowRes" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="400" rx="16" fill="url(#dmLightBg)"/>
+  <rect width="1120" height="400" rx="16" fill="url(#dmLightGrid)"/>
+
+  <line x1="460" y1="138" x2="660" y2="138" stroke="#4F46E5" stroke-width="2.2"/>
+  <line x1="470" y1="128" x2="470" y2="148" stroke="#4F46E5" stroke-width="2.2"/>
+  <line x1="477" y1="128" x2="477" y2="148" stroke="#4F46E5" stroke-width="2.2"/>
+  <circle cx="638" cy="138" r="5" fill="#F8FAFC" stroke="#4F46E5" stroke-width="2.2"/>
+  <path d="M 644 138 L 660 128 M 644 138 L 660 148" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round"/>
+  <rect x="502" y="123" width="116" height="30" rx="15" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1.2"/>
+  <text x="560" y="142" text-anchor="middle" fill="#3730A3" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="600">1 : N · contains</text>
+  <rect x="36" y="66" width="424" height="246" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M 36 78 Q 36 66 48 66 H 448 Q 460 66 460 78 V 114 H 36 Z" fill="#F1F5F9"/>
+  <line x1="36" y1="114" x2="460" y2="114" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="54" y="96" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="15" font-weight="700">PROJECT</text>
+  <rect x="362" y="79" width="82" height="22" rx="11" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="403" y="94" text-anchor="middle" fill="#3730A3" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">Container</text>
+  <text x="54" y="142.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">project_id</text>
+  <text x="172" y="142.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">uuid</text>
+  <rect x="408" y="127" width="36" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="426" y="142" text-anchor="middle" fill="#3730A3" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">PK</text>
+  <rect x="37" y="162" width="422" height="48" fill="#F8FAFC"/>
+  <line x1="52" y1="162" x2="444" y2="162" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="54" y="190.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">name</text>
+  <text x="172" y="190.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">string</text>
+  <text x="444" y="190.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">required</text>
+  <line x1="52" y1="210" x2="444" y2="210" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="54" y="238.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">description</text>
+  <text x="172" y="238.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">string</text>
+  <rect x="372" y="223" width="72" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="408" y="238" text-anchor="middle" fill="#334155" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="500">nullable</text>
+  <rect x="37" y="258" width="422" height="48" fill="#F8FAFC"/>
+  <line x1="52" y1="258" x2="444" y2="258" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="54" y="286.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">created_at</text>
+  <text x="172" y="286.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">datetime</text>
+  <text x="444" y="286.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">ISO 8601</text>
+  <rect x="660" y="27" width="424" height="348" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <path d="M 660 39 Q 660 27 672 27 H 1072 Q 1084 27 1084 39 V 75 H 660 Z" fill="#F1F5F9"/>
+  <line x1="660" y1="75" x2="1084" y2="75" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="57" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="15" font-weight="700">TASK</text>
+  <rect x="986" y="40" width="82" height="22" rx="11" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="1027" y="55" text-anchor="middle" fill="#3730A3" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600">Work item</text>
+  <text x="678" y="100.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">task_id</text>
+  <text x="796" y="100.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">uuid</text>
+  <rect x="1032" y="85" width="36" height="22" rx="6" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="1"/>
+  <text x="1050" y="100" text-anchor="middle" fill="#3730A3" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">PK</text>
+  <rect x="661" y="117" width="422" height="42" fill="#F8FAFC"/>
+  <line x1="676" y1="117" x2="1068" y2="117" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="142.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">project_id</text>
+  <text x="796" y="142.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">uuid</text>
+  <rect x="1032" y="127" width="36" height="22" rx="6" fill="#E0F2FE" stroke="#BAE6FD" stroke-width="1"/>
+  <text x="1050" y="142" text-anchor="middle" fill="#075985" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">FK</text>
+  <line x1="676" y1="159" x2="1068" y2="159" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="184.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">title</text>
+  <text x="796" y="184.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">string</text>
+  <text x="1068" y="184.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">required</text>
+  <rect x="661" y="201" width="422" height="42" fill="#F8FAFC"/>
+  <line x1="676" y1="201" x2="1068" y2="201" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="226.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">description</text>
+  <text x="796" y="226.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">string</text>
+  <rect x="996" y="211" width="72" height="22" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="1032" y="226" text-anchor="middle" fill="#334155" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="500">nullable</text>
+  <line x1="676" y1="243" x2="1068" y2="243" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="268.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">status</text>
+  <text x="796" y="268.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">enum</text>
+  <text x="1068" y="268.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">pending | in_progress | done</text>
+  <rect x="661" y="285" width="422" height="42" fill="#F8FAFC"/>
+  <line x1="676" y1="285" x2="1068" y2="285" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="310.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">created_at</text>
+  <text x="796" y="310.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">datetime</text>
+  <text x="1068" y="310.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">ISO 8601</text>
+  <line x1="676" y1="327" x2="1068" y2="327" stroke="#E2E8F0" stroke-width="1"/>
+  <text x="678" y="352.5" fill="#0F172A" font-family="'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600">updated_at</text>
+  <text x="796" y="352.5" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="12" font-weight="400">datetime</text>
+  <text x="1068" y="352.5" text-anchor="end" fill="#475569" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="400">ISO 8601</text>
+</svg>

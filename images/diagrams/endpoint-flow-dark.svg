@@ -1,0 +1,65 @@
+<svg width="1120" height="340" viewBox="0 0 1120 340" fill="none" role="img" aria-labelledby="efDarkTitle" xmlns="http://www.w3.org/2000/svg">
+  <title id="efDarkTitle">Horizontal TaskFlow API endpoint dependency workflow from POST /projects to task operations</title>
+  <defs>
+    <linearGradient id="efDarkBg" x1="0" y1="0" x2="1120" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <pattern id="efDarkGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#334155" stroke-opacity="0.35" stroke-width="1"/>
+    </pattern>
+    <marker id="efDarkArrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#818CF8"/>
+    </marker>
+    <marker id="efDarkArrowRes" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.5 L 8.5 5 L 0.5 8.5 z" fill="#34D399"/>
+    </marker>
+  </defs>
+
+  <rect width="1120" height="340" rx="16" fill="url(#efDarkBg)"/>
+  <rect width="1120" height="340" rx="16" fill="url(#efDarkGrid)"/>
+
+  <path d="M 292 170 C 344 170, 348 92, 404 92" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#efDarkArrow)"/>
+  <path d="M 292 170 C 344 170, 348 248, 404 248" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#efDarkArrow)"/>
+  <path d="M 712 92 L 816 92" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#efDarkArrow)"/>
+  <path d="M 712 92 C 760 92, 764 248, 816 248" stroke="#818CF8" stroke-width="2" fill="none" marker-end="url(#efDarkArrow)"/>
+  <rect x="306" y="157" width="84" height="26" rx="13" fill="#1E1B4B" stroke="#4F46E5" stroke-width="1"/>
+  <text x="348" y="174" text-anchor="middle" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">project_id</text>
+  <rect x="728" y="79" width="72" height="26" rx="13" fill="#1E1B4B" stroke="#4F46E5" stroke-width="1"/>
+  <text x="764" y="96" text-anchor="middle" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11.5" font-weight="600">task_id</text>
+  <rect x="36" y="114" width="256" height="112" rx="12" fill="#0B1120" stroke="#818CF8" stroke-width="2"/>
+  <rect x="52" y="130" width="52" height="22" rx="6" fill="#312E81" stroke="#4F46E5" stroke-width="1"/>
+  <text x="78" y="145" text-anchor="middle" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">POST</text>
+  <text x="276" y="145" text-anchor="end" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em">STEP 1</text>
+  <text x="52" y="176" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700">Create project</text>
+  <text x="52" y="196" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">/projects</text>
+  <text x="52" y="214" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="400">Returns project_id</text>
+  <rect x="408" y="36" width="304" height="112" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="424" y="52" width="52" height="22" rx="6" fill="#312E81" stroke="#4F46E5" stroke-width="1"/>
+  <text x="450" y="67" text-anchor="middle" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">POST</text>
+  <text x="696" y="67" text-anchor="end" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em">STEP 2</text>
+  <text x="424" y="98" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700">Create task</text>
+  <text x="424" y="118" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">/tasks</text>
+  <text x="424" y="136" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="400">Returns task_id · status: pending</text>
+  <rect x="408" y="192" width="304" height="112" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="424" y="208" width="52" height="22" rx="6" fill="#0C4A6E" stroke="#0284C7" stroke-width="1"/>
+  <text x="450" y="223" text-anchor="middle" fill="#BAE6FD" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">GET</text>
+  <text x="696" y="223" text-anchor="end" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em">READ</text>
+  <text x="424" y="254" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700">List tasks</text>
+  <text x="424" y="274" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">/projects/{project_id}/tasks</text>
+  <text x="424" y="292" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="400">Returns total and tasks[]</text>
+  <rect x="820" y="36" width="264" height="112" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="836" y="52" width="58" height="22" rx="6" fill="#78350F" stroke="#D97706" stroke-width="1"/>
+  <text x="865" y="67" text-anchor="middle" fill="#FDE68A" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">PATCH</text>
+  <text x="1068" y="67" text-anchor="end" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em">UPDATE</text>
+  <text x="836" y="98" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700">Update task</text>
+  <text x="836" y="118" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">/tasks/{task_id}</text>
+  <text x="836" y="136" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="400">Status, title, or description</text>
+  <rect x="820" y="192" width="264" height="112" rx="12" fill="#0B1120" stroke="#334155" stroke-width="1.5"/>
+  <rect x="836" y="208" width="62" height="22" rx="6" fill="#7F1D1D" stroke="#DC2626" stroke-width="1"/>
+  <text x="867" y="223" text-anchor="middle" fill="#FECACA" font-family="'JetBrains Mono', Consolas, monospace" font-size="11" font-weight="700">DELETE</text>
+  <text x="1068" y="223" text-anchor="end" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="0.04em">REMOVE</text>
+  <text x="836" y="254" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="16" font-weight="700">Delete task</text>
+  <text x="836" y="274" fill="#E0E7FF" font-family="'JetBrains Mono', Consolas, monospace" font-size="12.5" font-weight="600">/tasks/{task_id}</text>
+  <text x="836" y="292" fill="#CBD5E1" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="12" font-weight="400">Permanently removes task</text>
+</svg>

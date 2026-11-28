@@ -1,0 +1,6 @@
+<svg width="160" height="32" viewBox="0 0 160 32" fill="none" role="img" aria-label="TaskFlow" xmlns="http://www.w3.org/2000/svg">
+  <rect x="2" y="2" width="28" height="28" rx="8" fill="#6366F1"/>
+  <path d="M9.5 11.5H16.5M9.5 16H22.5M9.5 20.5H18.5" stroke="white" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="21" cy="11.5" r="2" fill="#C7D2FE"/>
+  <text x="38" y="21.5" fill="#F8FAFC" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700" letter-spacing="-0.02em">TaskFlow</text>
+</svg>

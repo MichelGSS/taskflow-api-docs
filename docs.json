@@ -1,0 +1,103 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "TaskFlow API",
+  "description": "Developer documentation and API reference for TaskFlow, a REST API for organizing projects and managing task lifecycles.",
+  "colors": {
+    "primary": "#4F46E5",
+    "light": "#818CF8",
+    "dark": "#3730A3"
+  },
+  "logo": {
+    "light": "/logo/light.svg",
+    "dark": "/logo/dark.svg"
+  },
+  "favicon": "/favicon.svg",
+  "appearance": {
+    "default": "system"
+  },
+  "styling": {
+    "eyebrows": "breadcrumbs"
+  },
+  "contextual": {
+    "options": ["copy", "view", "download-spec", "chatgpt", "claude", "mcp"]
+  },
+  "markdown": {
+    "schema": true,
+    "instructions": [
+      "Base URL: https://test-writechoice.onrender.com (do not append a trailing slash).",
+      "Send Authorization: Bearer <api_key> on every request, and include Content-Type: application/json on all POST and PATCH requests.",
+      "Create a project via POST /projects first and persist project_id; GET /projects, GET /tasks/{task_id}, and DELETE /projects/{project_id} do not exist.",
+      "Use at least a 65-second HTTP timeout on initial requests to handle idle cold starts, and check the response Content-Type header before parsing JSON errors."
+    ]
+  },
+  "api": {
+    "openapi": "api-reference/openapi.yaml",
+    "playground": {
+      "display": "interactive",
+      "proxy": true
+    },
+    "examples": {
+      "autogenerate": false,
+      "prefill": true
+    }
+  },
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "icon": "book-open",
+        "groups": [
+          {
+            "group": "Get started",
+            "pages": ["index", "quickstart"]
+          },
+          {
+            "group": "Core concepts",
+            "pages": ["concepts/architecture"]
+          },
+          {
+            "group": "How-to guides",
+            "pages": [
+              "guides/authentication",
+              "guides/manage-task-lifecycle",
+              "guides/handle-errors"
+            ]
+          },
+          {
+            "group": "Resources",
+            "pages": ["resources/faq", "resources/changelog"]
+          }
+        ]
+      },
+      {
+        "tab": "API reference",
+        "icon": "code",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["api-reference/introduction", "api-reference/errors"]
+          },
+          {
+            "group": "Projects",
+            "pages": ["api-reference/projects/create-project"]
+          },
+          {
+            "group": "Tasks",
+            "pages": [
+              "api-reference/tasks/create-task",
+              "api-reference/tasks/list-tasks",
+              "api-reference/tasks/update-task",
+              "api-reference/tasks/delete-task"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/MichelGSS/taskflow-api-docs"
+    }
+  }
+}

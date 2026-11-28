@@ -1,0 +1,11 @@
+README.md
+SUBMISSION_SUMMARY.md
+API_AUDIT_NOTES.md
+AGENTS.md
+collections/
+scripts/
+styles/
+.claude/
+.vale.ini
+.github/
+.gitignore

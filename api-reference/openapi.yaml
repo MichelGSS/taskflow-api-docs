@@ -1,0 +1,734 @@
+openapi: 3.1.0
+
+info:
+  title: TaskFlow API
+  version: 1.0.0
+  description: >
+    TaskFlow is a REST API for organizing projects and managing task lifecycles.
+    You must create a project before creating tasks, and you must create a task
+    before updating or deleting it.
+
+servers:
+  - url: https://test-writechoice.onrender.com
+    description: Live TaskFlow API server
+
+tags:
+  - name: Projects
+    description: Create projects that group related tasks.
+  - name: Tasks
+    description: Create, list, update, and delete tasks within a project.
+
+security:
+  - BearerAuth: []
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        Include a valid API key in the `Authorization` header for every request:
+        `Authorization: Bearer <api_key>`.
+
+  schemas:
+    Project:
+      type: object
+      required:
+        - project_id
+        - name
+        - description
+        - created_at
+      properties:
+        project_id:
+          type: string
+          format: uuid
+          description: Server-generated unique identifier for the project.
+          example: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+        name:
+          type: string
+          description: The name of the project. TaskFlow trims leading and trailing whitespace.
+          example: "API Documentation Revamp"
+        description:
+          type:
+            - string
+            - "null"
+          description: An optional description of the project, or `null` if omitted.
+          example: "Rewriting all public-facing API docs for v2."
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC timestamp when TaskFlow creates the project.
+          example: "2026-11-27T21:35:56.753Z"
+
+    Task:
+      type: object
+      required:
+        - task_id
+        - project_id
+        - title
+        - description
+        - status
+        - created_at
+        - updated_at
+      properties:
+        task_id:
+          type: string
+          format: uuid
+          description: Server-generated unique identifier for the task.
+          example: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+        project_id:
+          type: string
+          format: uuid
+          description: The ID of the project this task belongs to.
+          example: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+        title:
+          type: string
+          description: The title of the task.
+          example: "Write introduction page"
+        description:
+          type:
+            - string
+            - "null"
+          description: An optional description of the task, or `null` if omitted or cleared.
+          example: "Draft the overview and getting started sections."
+        status:
+          type: string
+          enum:
+            - pending
+            - in_progress
+            - done
+          description: >
+            The current status of the task.
+            - `pending`: The task hasn't started yet.
+            - `in_progress`: Work on the task is underway.
+            - `done`: The task is complete.
+          example: "pending"
+        created_at:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC timestamp when TaskFlow creates the task.
+          example: "2026-11-27T21:35:58.603Z"
+        updated_at:
+          type: string
+          format: date-time
+          description: ISO 8601 UTC timestamp of the most recent update to the task.
+          example: "2026-11-27T21:35:58.603Z"
+
+    TaskList:
+      type: object
+      required:
+        - project_id
+        - total
+        - tasks
+      properties:
+        project_id:
+          type: string
+          format: uuid
+          description: The ID of the project being queried.
+          example: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+        total:
+          type: integer
+          description: Total number of tasks in the project.
+          example: 1
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/Task"
+          description: List of tasks belonging to the project, ordered by creation time.
+
+    Error:
+      type: object
+      required:
+        - error
+        - message
+      properties:
+        error:
+          type: string
+          description: Short HTTP error category (`Bad Request`, `Unauthorized`, or `Not Found`).
+        message:
+          type: string
+          description: Human-readable explanation of what failed and how to fix it.
+
+paths:
+  /projects:
+    post:
+      tags:
+        - Projects
+      summary: Create a project
+      operationId: createProject
+      description: >
+        Creates a new project and returns its generated `project_id`.
+        Store the `project_id` because you need it to create and list tasks.
+      x-codeSamples:
+        - lang: bash
+          label: cURL
+          source: |
+            curl --max-time 65 \
+              --request POST \
+              --url https://test-writechoice.onrender.com/projects \
+              --header "Authorization: Bearer YOUR_API_KEY" \
+              --header "Content-Type: application/json" \
+              --data '{
+                "name": "API Documentation Revamp",
+                "description": "Rewriting all public-facing API docs for v2."
+              }'
+        - lang: javascript
+          label: JavaScript
+          source: |
+            const response = await fetch("https://test-writechoice.onrender.com/projects", {
+              method: "POST",
+              headers: {
+                Authorization: "Bearer YOUR_API_KEY",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                name: "API Documentation Revamp",
+                description: "Rewriting all public-facing API docs for v2.",
+              }),
+              signal: AbortSignal.timeout(65_000),
+            });
+
+            const project = await response.json();
+            // Save project_id; you need it for every task call
+            console.log(project.project_id);
+        - lang: python
+          label: Python
+          source: |
+            import requests
+
+            # Allow up to 65s in case the server is waking from idle
+            response = requests.post(
+                "https://test-writechoice.onrender.com/projects",
+                headers={
+                    "Authorization": "Bearer YOUR_API_KEY",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "name": "API Documentation Revamp",
+                    "description": "Rewriting all public-facing API docs for v2.",
+                },
+                timeout=65,
+            )
+
+            project = response.json()
+            # Save project_id; you need it for every task call
+            print(project["project_id"])
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  description: The name of the project. Required and must be a non-empty string.
+                  example: "API Documentation Revamp"
+                description:
+                  type: string
+                  description: An optional description of the project.
+                  example: "Rewriting all public-facing API docs for v2."
+      responses:
+        "201":
+          description: Project created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+              example:
+                project_id: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                name: "API Documentation Revamp"
+                description: "Rewriting all public-facing API docs for v2."
+                created_at: "2026-11-27T21:35:56.753Z"
+        "400":
+          description: Missing or invalid request body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Bad Request"
+                message: "The 'name' field is required and must be a non-empty string."
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Unauthorized"
+                message: "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+
+  /tasks:
+    post:
+      tags:
+        - Tasks
+      summary: Create a task
+      operationId: createTask
+      description: >
+        Creates a new task inside an existing project. Requires a valid `project_id`
+        from `POST /projects`. New tasks always start with a status of `pending`.
+      x-codeSamples:
+        - lang: bash
+          label: cURL
+          source: |
+            curl --max-time 65 \
+              --request POST \
+              --url https://test-writechoice.onrender.com/tasks \
+              --header "Authorization: Bearer YOUR_API_KEY" \
+              --header "Content-Type: application/json" \
+              --data '{
+                "project_id": "PROJECT_ID",
+                "title": "Write introduction page",
+                "description": "Draft the overview and getting started sections."
+              }'
+        - lang: javascript
+          label: JavaScript
+          source: |
+            // Replace PROJECT_ID with the UUID returned by POST /projects
+            const response = await fetch("https://test-writechoice.onrender.com/tasks", {
+              method: "POST",
+              headers: {
+                Authorization: "Bearer YOUR_API_KEY",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                project_id: "PROJECT_ID",
+                title: "Write introduction page",
+                description: "Draft the overview and getting started sections.",
+              }),
+              signal: AbortSignal.timeout(65_000),
+            });
+
+            const task = await response.json();
+            console.log(task.task_id);
+        - lang: python
+          label: Python
+          source: |
+            import requests
+
+            # Replace PROJECT_ID with the UUID returned by POST /projects
+            response = requests.post(
+                "https://test-writechoice.onrender.com/tasks",
+                headers={
+                    "Authorization": "Bearer YOUR_API_KEY",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "project_id": "PROJECT_ID",
+                    "title": "Write introduction page",
+                    "description": "Draft the overview and getting started sections.",
+                },
+                timeout=65,
+            )
+
+            task = response.json()
+            print(task["task_id"])
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - project_id
+                - title
+              properties:
+                project_id:
+                  type: string
+                  format: uuid
+                  description: The ID of the project to add the task to. Required.
+                  example: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                title:
+                  type: string
+                  description: The title of the task. Required and must be a non-empty string.
+                  example: "Write introduction page"
+                description:
+                  type: string
+                  description: An optional description of the task.
+                  example: "Draft the overview and getting started sections."
+      responses:
+        "201":
+          description: Task created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+              example:
+                task_id: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+                project_id: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                title: "Write introduction page"
+                description: "Draft the overview and getting started sections."
+                status: "pending"
+                created_at: "2026-11-27T21:35:58.603Z"
+                updated_at: "2026-11-27T21:35:58.603Z"
+        "400":
+          description: Missing or invalid request body.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                missingOrEmptyTitle:
+                  summary: Missing or empty title
+                  value:
+                    error: "Bad Request"
+                    message: "The 'title' field is required and must be a non-empty string."
+                missingProjectId:
+                  summary: Missing project_id
+                  value:
+                    error: "Bad Request"
+                    message: "The 'project_id' field is required."
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Unauthorized"
+                message: "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+        "404":
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Not Found"
+                message: "No project found with project_id 'abc123'. Create a project first using POST /projects."
+
+  /projects/{project_id}/tasks:
+    get:
+      tags:
+        - Tasks
+      summary: List tasks in a project
+      operationId: listTasks
+      description: >
+        Returns all tasks belonging to a specific project in creation order.
+        Returns an empty `tasks` array with `total: 0` when the project exists
+        but has no tasks.
+      x-codeSamples:
+        - lang: bash
+          label: cURL
+          source: |
+            curl --max-time 65 \
+              --request GET \
+              --url https://test-writechoice.onrender.com/projects/PROJECT_ID/tasks \
+              --header "Authorization: Bearer YOUR_API_KEY"
+        - lang: javascript
+          label: JavaScript
+          source: |
+            const projectId = "PROJECT_ID";
+            const response = await fetch(
+              `https://test-writechoice.onrender.com/projects/${projectId}/tasks`,
+              {
+                headers: {
+                  Authorization: "Bearer YOUR_API_KEY",
+                },
+                signal: AbortSignal.timeout(65_000),
+              }
+            );
+
+            // Query params are ignored; filter data.tasks client-side if needed
+            const data = await response.json();
+            console.log(data.tasks);
+        - lang: python
+          label: Python
+          source: |
+            import requests
+
+            project_id = "PROJECT_ID"
+            response = requests.get(
+                f"https://test-writechoice.onrender.com/projects/{project_id}/tasks",
+                headers={"Authorization": "Bearer YOUR_API_KEY"},
+                timeout=65,
+            )
+
+            # Query params are ignored; filter data["tasks"] client-side if needed
+            data = response.json()
+            print(data["tasks"])
+      parameters:
+        - name: project_id
+          in: path
+          required: true
+          description: The ID of the project whose tasks you want to retrieve.
+          schema:
+            type: string
+            format: uuid
+          example: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+      responses:
+        "200":
+          description: Tasks retrieved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaskList"
+              example:
+                project_id: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                total: 1
+                tasks:
+                  - task_id: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+                    project_id: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                    title: "Write introduction page"
+                    description: "Draft the overview and getting started sections."
+                    status: "pending"
+                    created_at: "2026-11-27T21:35:58.603Z"
+                    updated_at: "2026-11-27T21:35:58.603Z"
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Unauthorized"
+                message: "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+        "404":
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Not Found"
+                message: "No project found with project_id 'abc123'."
+
+  /tasks/{task_id}:
+    patch:
+      tags:
+        - Tasks
+      summary: Update a task
+      operationId: updateTask
+      description: >
+        Updates one or more fields of an existing task. You can update `status`,
+        `title`, or `description` (send `null` to clear `description`).
+        Allowed `status` values are `pending`, `in_progress`, and `done`.
+      x-codeSamples:
+        - lang: bash
+          label: cURL
+          source: |
+            curl --max-time 65 \
+              --request PATCH \
+              --url https://test-writechoice.onrender.com/tasks/TASK_ID \
+              --header "Authorization: Bearer YOUR_API_KEY" \
+              --header "Content-Type: application/json" \
+              --data '{
+                "status": "in_progress"
+              }'
+        - lang: javascript
+          label: JavaScript
+          source: |
+            const taskId = "TASK_ID";
+            // Pass description: null if you want to clear an existing description
+            const response = await fetch(
+              `https://test-writechoice.onrender.com/tasks/${taskId}`,
+              {
+                method: "PATCH",
+                headers: {
+                  Authorization: "Bearer YOUR_API_KEY",
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                  status: "in_progress",
+                }),
+                signal: AbortSignal.timeout(65_000),
+              }
+            );
+
+            const updated = await response.json();
+            console.log(updated.status);
+        - lang: python
+          label: Python
+          source: |
+            import requests
+
+            task_id = "TASK_ID"
+            # Pass "description": None if you want to clear an existing description
+            response = requests.patch(
+                f"https://test-writechoice.onrender.com/tasks/{task_id}",
+                headers={
+                    "Authorization": "Bearer YOUR_API_KEY",
+                    "Content-Type": "application/json",
+                },
+                json={"status": "in_progress"},
+                timeout=65,
+            )
+
+            updated = response.json()
+            print(updated["status"])
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          description: The ID of the task to update.
+          schema:
+            type: string
+            format: uuid
+          example: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status:
+                  type: string
+                  enum:
+                    - pending
+                    - in_progress
+                    - done
+                  description: The new status for the task.
+                  example: "in_progress"
+                title:
+                  type: string
+                  description: A new non-empty title for the task.
+                  example: "Write introduction and quickstart pages"
+                description:
+                  type:
+                    - string
+                    - "null"
+                  description: A new description for the task, or `null` to clear it.
+                  example: "Updated scope to include quickstart."
+      responses:
+        "200":
+          description: Task updated successfully.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+              example:
+                task_id: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+                project_id: "9811ce21-a60b-42cf-8b71-b7b0a598df06"
+                title: "Write introduction page"
+                description: "Draft the overview and getting started sections."
+                status: "in_progress"
+                created_at: "2026-11-27T21:35:58.603Z"
+                updated_at: "2026-11-27T21:36:00.764Z"
+        "400":
+          description: Invalid status value or empty title.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                invalidStatus:
+                  summary: Invalid status value
+                  value:
+                    error: "Bad Request"
+                    message: "Invalid status 'completed'. Allowed values are: pending, in_progress, done."
+                emptyTitle:
+                  summary: Empty title string
+                  value:
+                    error: "Bad Request"
+                    message: "The 'title' field must be a non-empty string."
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Unauthorized"
+                message: "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+        "404":
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Not Found"
+                message: "No task found with task_id 'abc123'."
+
+    delete:
+      tags:
+        - Tasks
+      summary: Delete a task
+      operationId: deleteTask
+      description: >
+        Permanently deletes a task. You can't undo this action.
+        Requires a valid `task_id` obtained from `POST /tasks`.
+      x-codeSamples:
+        - lang: bash
+          label: cURL
+          source: |
+            curl --max-time 65 \
+              --request DELETE \
+              --url https://test-writechoice.onrender.com/tasks/TASK_ID \
+              --header "Authorization: Bearer YOUR_API_KEY"
+        - lang: javascript
+          label: JavaScript
+          source: |
+            const taskId = "TASK_ID";
+            // Deletion is permanent; repeating this call returns 404 Not Found
+            const response = await fetch(
+              `https://test-writechoice.onrender.com/tasks/${taskId}`,
+              {
+                method: "DELETE",
+                headers: {
+                  Authorization: "Bearer YOUR_API_KEY",
+                },
+                signal: AbortSignal.timeout(65_000),
+              }
+            );
+
+            const result = await response.json();
+            console.log(result.message);
+        - lang: python
+          label: Python
+          source: |
+            import requests
+
+            task_id = "TASK_ID"
+            # Deletion is permanent; repeating this call returns 404 Not Found
+            response = requests.delete(
+                f"https://test-writechoice.onrender.com/tasks/{task_id}",
+                headers={"Authorization": "Bearer YOUR_API_KEY"},
+                timeout=65,
+            )
+
+            print(response.json()["message"])
+      parameters:
+        - name: task_id
+          in: path
+          required: true
+          description: The ID of the task to delete.
+          schema:
+            type: string
+            format: uuid
+          example: "4fffa8d7-eaee-4f34-8777-f8fd49950fda"
+      responses:
+        "200":
+          description: Task deleted successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - message
+                properties:
+                  message:
+                    type: string
+                    example: "Task '4fffa8d7-eaee-4f34-8777-f8fd49950fda' was successfully deleted."
+        "401":
+          description: Missing or invalid API key.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Unauthorized"
+                message: "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+        "404":
+          description: Task not found.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example:
+                error: "Not Found"
+                message: "No task found with task_id 'abc123'."
