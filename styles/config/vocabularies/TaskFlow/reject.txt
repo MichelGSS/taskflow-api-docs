@@ -1,0 +1,8 @@
+whitelist
+blacklist
+master
+slave
+utilize
+e.g.
+i.e.
+etc.

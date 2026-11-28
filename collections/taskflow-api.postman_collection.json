@@ -1,0 +1,208 @@
+{
+  "info": {
+    "name": "TaskFlow API (v1.0.0)",
+    "description": "End-to-end Postman collection for the TaskFlow REST API. Run the five requests in order. Post-response scripts automatically store project_id and task_id as collection variables.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://test-writechoice.onrender.com",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "tf-live-4a8f2c1e9b3d7e6a",
+      "type": "string"
+    },
+    {
+      "key": "project_id",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "task_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Create a project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 Created', function () {",
+              "  pm.response.to.have.status(201);",
+              "});",
+              "",
+              "// Automatically store project_id for subsequent task requests",
+              "const data = pm.response.json();",
+              "if (data && data.project_id) {",
+              "  pm.collectionVariables.set('project_id', data.project_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"API Documentation Revamp\",\n  \"description\": \"Rewriting all public-facing API docs for v2.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/projects",
+          "host": ["{{base_url}}"],
+          "path": ["projects"]
+        }
+      }
+    },
+    {
+      "name": "2. Create a task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 201 Created with pending status', function () {",
+              "  pm.response.to.have.status(201);",
+              "  pm.expect(pm.response.json().status).to.eql('pending');",
+              "});",
+              "",
+              "// Store task_id so PATCH and DELETE work without manual copy-paste",
+              "const data = pm.response.json();",
+              "if (data && data.task_id) {",
+              "  pm.collectionVariables.set('task_id', data.task_id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"project_id\": \"{{project_id}}\",\n  \"title\": \"Write quickstart guide\",\n  \"description\": \"Draft the five-minute onboarding tutorial.\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks",
+          "host": ["{{base_url}}"],
+          "path": ["tasks"]
+        }
+      }
+    },
+    {
+      "name": "3. List tasks in a project",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK and task array', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().tasks).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/projects/{{project_id}}/tasks",
+          "host": ["{{base_url}}"],
+          "path": ["projects", "{{project_id}}", "tasks"]
+        }
+      }
+    },
+    {
+      "name": "4. Update a task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK with updated status', function () {",
+              "  pm.response.to.have.status(200);",
+              "  pm.expect(pm.response.json().status).to.eql('in_progress');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"in_progress\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/tasks/{{task_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["tasks", "{{task_id}}"]
+        }
+      }
+    },
+    {
+      "name": "5. Delete a task",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Returns 200 OK on deletion', function () {",
+              "  pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/tasks/{{task_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["tasks", "{{task_id}}"]
+        }
+      }
+    }
+  ]
+}

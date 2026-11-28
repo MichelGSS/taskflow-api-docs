@@ -1,0 +1,34 @@
+# Automated Docs-as-Code checks: Mintlify build, link integrity, and Google style linting
+name: Docs QA
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Mintlify CLI
+        run: npm install -g mint
+
+      - name: Validate Mintlify configuration and OpenAPI spec
+        run: mint validate
+
+      - name: Check internal links and anchors
+        run: mint broken-links --check-anchors
+
+      - name: Install Vale and lint prose (Google Developer Documentation Style Guide)
+        run: |
+          curl -fsSL https://github.com/vale-cli/vale/releases/download/v3.29.0/vale_3.29.0_Linux_64-bit.tar.gz | tar -xz vale
+          ./vale --version
+          ./vale --minAlertLevel=warning index.mdx quickstart.mdx concepts guides resources api-reference README.md SUBMISSION_SUMMARY.md API_AUDIT_NOTES.md AGENTS.md
