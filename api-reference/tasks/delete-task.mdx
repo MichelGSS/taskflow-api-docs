@@ -1,0 +1,11 @@
+---
+title: Delete a task
+description: Permanently remove a task by its task_id.
+openapi: "DELETE /tasks/{task_id}"
+---
+
+<Warning>
+  Deletion is permanent, and you can't undo it. Calling `DELETE /tasks/{task_id}` again on the same `task_id` returns `404 Not Found`.
+</Warning>
+
+After deleting a task, call [List tasks in a project](/api-reference/tasks/list-tasks) to confirm the project's `total` count decreased.

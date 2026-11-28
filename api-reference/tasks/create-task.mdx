@@ -1,0 +1,11 @@
+---
+title: Create a task
+description: Add a new task to an existing project with an initial status of pending.
+openapi: "POST /tasks"
+---
+
+<Note>
+  New tasks always start with `status` set to `pending`. TaskFlow ignores any `status` field or unrecognized properties in the `POST /tasks` request body.
+</Note>
+
+You must pass an existing `project_id` from [Create a project](/api-reference/projects/create-project). After creating tasks, retrieve them with [List tasks in a project](/api-reference/tasks/list-tasks).

@@ -1,0 +1,43 @@
+---
+title: Frequently asked questions
+description: Answers to common questions about TaskFlow cold starts, identifiers, filtering, and error formats.
+icon: circle-question
+---
+
+Find quick answers to common integration questions and platform behaviors.
+
+<AccordionGroup>
+  <Accordion title="Why does my first request take up to 60 seconds?" icon="clock">
+    The server goes idle after periods of inactivity, so the first request can take up to 60 seconds while it wakes up. Configure at least a 65-second timeout as shown in [Handle errors and cold starts](/guides/handle-errors#handle-cold-starts).
+  </Accordion>
+
+  <Accordion title="How do I recover a lost project_id?" icon="key">
+    You can't retrieve a lost `project_id` because TaskFlow doesn't expose a project-listing endpoint. Persist `project_id` in your application state immediately when `POST /projects` returns `201 Created`.
+  </Accordion>
+
+  <Accordion title="Why did POST /tasks ignore the status field I sent?" icon="circle-dot">
+    TaskFlow initializes every new task with `status` set to `pending` and ignores any `status` property or unrecognized fields in the `POST /tasks` request body. Call [`PATCH /tasks/{task_id}`](/api-reference/tasks/update-task) after creation to move a task to `in_progress` or `done`.
+  </Accordion>
+
+  <Accordion title="Can I filter tasks by status using query parameters?" icon="filter">
+    No. `GET /projects/{project_id}/tasks` ignores query parameters (such as `?status=done`) and returns all tasks in creation order. See [Filter tasks by status on the client](/guides/manage-task-lifecycle#filter-tasks-by-status-on-the-client).
+  </Accordion>
+
+  <Accordion title="Why did PATCH /tasks/{task_id} return 200 OK for an empty JSON body?" icon="code">
+    Send at least one of `status`, `title`, or `description` in production requests. However, the live server accepts `{}` or unrecognized fields with `200 OK` and refreshes `updated_at` without modifying task fields.
+  </Accordion>
+
+  <Accordion title="How do I clear an existing task description?" icon="eraser">
+    Send `{"description": null}` to [`PATCH /tasks/{task_id}`](/api-reference/tasks/update-task). The server clears the stored value and returns `description: null` in the updated task object.
+  </Accordion>
+
+  <Accordion title="Why did I receive an HTML 400 Bad Request instead of JSON?" icon="triangle-exclamation">
+    Syntactically invalid JSON (such as a trailing comma or unquoted key) triggers an HTML `400 Bad Request` response from the server's JSON parser instead of the standard JSON `Error` object. Check the `Content-Type` header before parsing JSON as shown in [Handle errors and cold starts](/guides/handle-errors#guard-against-non-json-error-bodies).
+  </Accordion>
+
+  <Accordion title="Can I use this documentation with AI coding assistants?" icon="sparkles">
+    Yes. Every page includes a contextual menu in the top-right corner to copy the page as Markdown, view raw Markdown, download the OpenAPI 3.1.0 specification, connect via Model Context Protocol (`MCP`), or open the page directly in ChatGPT or Claude.
+
+    AI tools and agents can also ingest the machine-readable discovery indexes at `/llms.txt` (structured page map) and `/llms-full.txt` (complete documentation corpus), or fetch any page as raw Markdown by appending `.md` to its URL.
+  </Accordion>
+</AccordionGroup>

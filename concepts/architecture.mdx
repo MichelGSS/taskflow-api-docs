@@ -1,0 +1,73 @@
+---
+title: Architecture and data model
+description: Understand how TaskFlow organizes projects, enforces endpoint dependencies, and manages task lifecycles.
+icon: sitemap
+---
+
+TaskFlow uses a two-level resource hierarchy: **projects** act as containers, and **tasks** represent individual units of work inside a project. Understanding this model helps you avoid orphaned requests and design reliable client state.
+
+## Resource hierarchy
+
+Every task belongs to exactly one project through its `project_id` foreign key. A project can contain zero or more tasks.
+
+<img
+  className="block dark:hidden rounded-xl border border-zinc-200 w-full"
+  src="/images/diagrams/data-model-light.svg"
+  alt="TaskFlow entity relationship model showing a one-to-many relationship where PROJECT contains zero or more TASK records via project_id"
+/>
+<img
+  className="hidden dark:block rounded-xl border border-zinc-800 w-full"
+  src="/images/diagrams/data-model-dark.svg"
+  alt="TaskFlow entity relationship model showing a one-to-many relationship where PROJECT contains zero or more TASK records via project_id"
+/>
+
+<Warning>
+  TaskFlow doesn't expose a `GET /projects` endpoint. Your application must persist the `project_id` returned by `POST /projects` because you can't retrieve lost project IDs from the API later.
+</Warning>
+
+## Why operations depend on each other
+
+Because TaskFlow generates all resource identifiers on the server as UUIDs, requests form a strict causal chain:
+
+<img
+  className="block dark:hidden rounded-xl border border-zinc-200 w-full"
+  src="/images/diagrams/request-sequence-light.svg"
+  alt="Five-step causal sequence between a client application and the TaskFlow API: POST /projects, POST /tasks, GET /projects/{project_id}/tasks, PATCH /tasks/{task_id}, and DELETE /tasks/{task_id}"
+/>
+<img
+  className="hidden dark:block rounded-xl border border-zinc-800 w-full"
+  src="/images/diagrams/request-sequence-dark.svg"
+  alt="Five-step causal sequence between a client application and the TaskFlow API: POST /projects, POST /tasks, GET /projects/{project_id}/tasks, PATCH /tasks/{task_id}, and DELETE /tasks/{task_id}"
+/>
+
+If you skip creating a project or pass an unknown `project_id`, `POST /tasks` and `GET /projects/{project_id}/tasks` fail with `404 Not Found`. Likewise, `PATCH /tasks/{task_id}` and `DELETE /tasks/{task_id}` require an existing `task_id` created through `POST /tasks`. Follow the [Quickstart](/quickstart) to run this sequence with working code.
+
+## Task status lifecycle
+
+Every task created through `POST /tasks` starts in the `pending` state. Even if you include a `status` field in the creation payload, the server ignores it and sets `status` to `pending`.
+
+After creation, you can transition a task freely between `pending`, `in_progress`, and `done` using `PATCH /tasks/{task_id}`:
+
+<img
+  className="block dark:hidden rounded-xl border border-zinc-200 w-full"
+  src="/images/diagrams/task-lifecycle-light.svg"
+  alt="Task status lifecycle diagram showing POST /tasks creating tasks in pending and bidirectional PATCH /tasks/{task_id} transitions among pending, in_progress, and done"
+/>
+<img
+  className="hidden dark:block rounded-xl border border-zinc-800 w-full"
+  src="/images/diagrams/task-lifecycle-dark.svg"
+  alt="Task status lifecycle diagram showing POST /tasks creating tasks in pending and bidirectional PATCH /tasks/{task_id} transitions among pending, in_progress, and done"
+/>
+
+Because transitions are bidirectional, your client can reopen completed tasks by setting `status` back to `in_progress` or `pending`. See [Manage the task lifecycle](/guides/manage-task-lifecycle) for update examples.
+
+## Data conventions and API boundaries
+
+Consider these platform behaviors when you integrate TaskFlow:
+
+- **Identifiers and timestamps:** The server generates `project_id` and `task_id` as UUID v4 strings. All `created_at` and `updated_at` fields use ISO 8601 UTC format (for example, `2026-11-27T21:35:58.603Z`).
+- **Whitespace trimming:** On `POST /projects`, TaskFlow trims leading and trailing whitespace from `name` and `description`.
+- **Nullable descriptions:** Omitting `description` when creating a project or task stores `null`. Sending `"description": null` in `PATCH /tasks/{task_id}` clears an existing description.
+- **No server-side filtering or project deletion:** `GET /projects/{project_id}/tasks` ignores query parameters and returns all tasks in creation order. TaskFlow doesn't support deleting projects or fetching a single task by ID.
+- **Security before routing:** Authentication middleware runs before route matching. Unauthenticated requests return `401 Unauthorized` even for nonexistent paths. Send your API key in the `Authorization: Bearer` header as shown in [Authenticate requests](/guides/authentication).
+- **Idle wake-up:** After periods of inactivity, the first request can take up to 60 seconds. See [Handle errors and cold starts](/guides/handle-errors#handle-cold-starts) for timeout guidance.

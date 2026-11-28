@@ -1,0 +1,60 @@
+---
+title: Errors
+description: Standard Error schema and every HTTP 400, 401, and 404 error response returned by TaskFlow.
+icon: triangle-exclamation
+---
+
+TaskFlow uses standard HTTP status codes and returns a JSON `Error` object for validation, authentication, and resource-lookup failures.
+
+## Error schema
+
+| Field | Type | Description |
+| :--- | :--- | :--- |
+| `error` | `string` | Short HTTP error category (`Bad Request`, `Unauthorized`, or `Not Found`). |
+| `message` | `string` | Human-readable explanation of what failed and how to fix it. |
+
+```json
+{
+  "error": "Not Found",
+  "message": "No project found with project_id 'abc123'."
+}
+```
+
+## 400 Bad Request
+
+TaskFlow returns `400 Bad Request` when request body validation fails on `POST /projects`, `POST /tasks`, or `PATCH /tasks/{task_id}`.
+
+| Endpoint | Cause | Exact `message` |
+| :--- | :--- | :--- |
+| `POST /projects` | Missing, empty, or whitespace-only `name` (or missing `Content-Type: application/json` header) | `The 'name' field is required and must be a non-empty string.` |
+| `POST /tasks` | Missing `project_id` | `The 'project_id' field is required.` |
+| `POST /tasks` | Missing, empty, or whitespace-only `title` | `The 'title' field is required and must be a non-empty string.` |
+| `PATCH /tasks/{task_id}` | Empty or whitespace-only `title` | `The 'title' field must be a non-empty string.` |
+| `PATCH /tasks/{task_id}` | `status` isn't `pending`, `in_progress`, or `done` | `Invalid status '<value>'. Allowed values are: pending, in_progress, done.` |
+
+<Note>
+  **Malformed JSON syntax:** If you send syntactically invalid JSON, the server returns an HTML `400 Bad Request` response instead of the JSON `Error` object. Check the response `Content-Type` header before parsing JSON.
+</Note>
+
+## 401 Unauthorized
+
+TaskFlow returns `401 Unauthorized` when the `Authorization` header is missing, omits the `Bearer ` prefix, or contains an invalid API key. Authentication runs before routing, so unauthenticated calls to unknown paths also return `401`.
+
+```json
+{
+  "error": "Unauthorized",
+  "message": "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+}
+```
+
+## 404 Not Found
+
+TaskFlow returns `404 Not Found` when a referenced `project_id`, `task_id`, or route doesn't exist.
+
+| Endpoint | Cause | Exact `message` |
+| :--- | :--- | :--- |
+| `POST /tasks` | `project_id` doesn't match an existing project | `No project found with project_id '<id>'. Create a project first using POST /projects.` |
+| `GET /projects/{project_id}/tasks` | `project_id` doesn't match an existing project | `No project found with project_id '<id>'.` |
+| `PATCH /tasks/{task_id}` | `task_id` doesn't match an existing task | `No task found with task_id '<id>'.` |
+| `DELETE /tasks/{task_id}` | `task_id` doesn't match an existing task | `No task found with task_id '<id>'.` |
+| Any unsupported route | Request targets an endpoint outside the five documented routes | `The endpoint '<METHOD> <PATH>' does not exist.` |

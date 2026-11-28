@@ -1,0 +1,59 @@
+---
+title: API reference introduction
+description: Base URL, authentication headers, data formats, and HTTP status codes for the TaskFlow REST API.
+icon: book-open
+---
+
+The TaskFlow API is a JSON REST API for creating projects and managing task lifecycles.
+
+## Base URL
+
+Send all API requests to:
+
+```text
+https://test-writechoice.onrender.com
+```
+
+## Authentication
+
+Every endpoint requires a Bearer token in the `Authorization` header:
+
+```http
+Authorization: Bearer YOUR_API_KEY
+```
+
+See [Authenticate API requests](/guides/authentication) for the provided API key and environment variable setup.
+
+## Content type and data formats
+
+- **Request and response format:** Send `Content-Type: application/json` on `POST` and `PATCH` requests. Standard responses return `application/json; charset=utf-8`.
+- **Identifiers:** `project_id` and `task_id` are server-generated UUID v4 strings.
+- **Timestamps:** `created_at` and `updated_at` use ISO 8601 UTC format (for example, `2026-11-27T21:35:58.603Z`).
+- **Task status enum:** Valid values are `pending`, `in_progress`, and `done`.
+- **Timeouts:** Allow at least 65 seconds on initial requests after an idle period (see [Handle cold starts](/guides/handle-errors#handle-cold-starts)).
+
+## HTTP status codes
+
+| Code | Status | Meaning |
+| :--- | :--- | :--- |
+| `200` | OK | The request succeeds (`GET`, `PATCH`, or `DELETE`). |
+| `201` | Created | TaskFlow creates the project or task (`POST`). |
+| `400` | Bad Request | A required field is missing, empty, or invalid. |
+| `401` | Unauthorized | The `Authorization` header is missing, malformed, or uses an invalid key. |
+| `404` | Not Found | The requested project, task, or route doesn't exist. |
+
+## Interactive playground
+
+<Tip>
+  Test endpoints directly in your browser: open any endpoint in the sidebar, select **Try it**, paste `tf-live-4a8f2c1e9b3d7e6a` into the Bearer field, and send a live request.
+</Tip>
+
+## Endpoints
+
+| Method | Path | Summary |
+| :--- | :--- | :--- |
+| `POST` | `/projects` | [Create a project](/api-reference/projects/create-project) |
+| `POST` | `/tasks` | [Create a task](/api-reference/tasks/create-task) |
+| `GET` | `/projects/{project_id}/tasks` | [List tasks in a project](/api-reference/tasks/list-tasks) |
+| `PATCH` | `/tasks/{task_id}` | [Update a task](/api-reference/tasks/update-task) |
+| `DELETE` | `/tasks/{task_id}` | [Delete a task](/api-reference/tasks/delete-task) |

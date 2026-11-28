@@ -1,0 +1,76 @@
+---
+title: TaskFlow API overview
+description: Organize projects and manage task lifecycles with a clean, predictable REST API.
+icon: house
+---
+
+<img
+  noZoom
+  className="block dark:hidden rounded-xl border border-zinc-200"
+  src="/images/hero-light.svg"
+  alt="TaskFlow REST API v1.0.0 banner showing a POST /tasks 201 Created response and task status transitions from pending to in_progress to done"
+/>
+<img
+  noZoom
+  className="hidden dark:block rounded-xl border border-zinc-800"
+  src="/images/hero-dark.svg"
+  alt="TaskFlow REST API v1.0.0 banner showing a POST /tasks 201 Created response and task status transitions from pending to in_progress to done"
+/>
+
+TaskFlow is a REST API for creating projects and managing tasks within them. Every task belongs to a project, starts in the `pending` state, and moves through `in_progress` and `done` as work progresses.
+
+## Base URL and authentication
+
+Send all HTTPS requests to `https://test-writechoice.onrender.com` with your API key in the `Authorization` header:
+
+```http
+GET /projects/PROJECT_ID/tasks HTTP/1.1
+Host: test-writechoice.onrender.com
+Authorization: Bearer YOUR_API_KEY
+```
+
+<Info>
+  **Cold starts:** After an idle period, the first request can take up to 60 seconds while the server wakes up. Warm requests typically complete in under 300 milliseconds. See [Handle errors and cold starts](/guides/handle-errors#handle-cold-starts) for timeout guidance.
+</Info>
+
+## How the endpoints connect
+
+TaskFlow operations follow a strict dependency order. Create a project first to obtain a `project_id`, then create, list, update, and delete tasks using the returned IDs.
+
+<img
+  className="block dark:hidden rounded-xl border border-zinc-200 w-full"
+  src="/images/diagrams/endpoint-flow-light.svg"
+  alt="Horizontal TaskFlow API endpoint dependency flow: POST /projects returns project_id for POST /tasks and GET /projects/{project_id}/tasks; POST /tasks returns task_id for PATCH /tasks/{task_id} and DELETE /tasks/{task_id}"
+/>
+<img
+  className="hidden dark:block rounded-xl border border-zinc-800 w-full"
+  src="/images/diagrams/endpoint-flow-dark.svg"
+  alt="Horizontal TaskFlow API endpoint dependency flow: POST /projects returns project_id for POST /tasks and GET /projects/{project_id}/tasks; POST /tasks returns task_id for PATCH /tasks/{task_id} and DELETE /tasks/{task_id}"
+/>
+
+## Explore the documentation
+
+<CardGroup cols={2}>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Make your first five API calls in under five minutes and run a complete task lifecycle.
+  </Card>
+  <Card title="Core concepts" icon="sitemap" href="/concepts/architecture">
+    Understand how projects, tasks, status transitions, and data conventions work together.
+  </Card>
+  <Card title="How-to guides" icon="wrench" href="/guides/manage-task-lifecycle">
+    Follow practical recipes for authentication, task management, and error handling.
+  </Card>
+  <Card title="API reference" icon="code" href="/api-reference/introduction">
+    Inspect request schemas, response payloads, error codes, and test endpoints live.
+  </Card>
+</CardGroup>
+
+## Endpoint summary
+
+| Method | Endpoint | Purpose | Reference |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/projects` | Create a new project and get its `project_id` | [Create a project](/api-reference/projects/create-project) |
+| `POST` | `/tasks` | Add a new task to an existing project | [Create a task](/api-reference/tasks/create-task) |
+| `GET` | `/projects/{project_id}/tasks` | Retrieve all tasks in a project | [List tasks in a project](/api-reference/tasks/list-tasks) |
+| `PATCH` | `/tasks/{task_id}` | Update a task's status, title, or description | [Update a task](/api-reference/tasks/update-task) |
+| `DELETE` | `/tasks/{task_id}` | Permanently delete a task | [Delete a task](/api-reference/tasks/delete-task) |

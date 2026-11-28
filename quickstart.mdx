@@ -1,0 +1,315 @@
+---
+title: Quickstart
+description: Create a project, add a task, update its status, and clean it up in five minutes.
+icon: rocket
+---
+
+In this tutorial, you run through the full TaskFlow lifecycle from start to finish using the live TaskFlow API. By the end, you've created a project, managed a task inside it, and verified each response.
+
+## Before you begin
+
+Make sure you have:
+- The provided API key: `tf-live-4a8f2c1e9b3d7e6a`
+- One of the following tools: `curl`, Node.js 18 or later, or Python 3.10 or later with the `requests` library
+
+<Info>
+  Your first call after an idle period can take up to 60 seconds, so the examples below use a 65-second timeout.
+</Info>
+
+<Tip>
+  Prefer testing in Postman? Import [`collections/taskflow-api.postman_collection.json`](https://github.com/MichelGSS/taskflow-api-docs/blob/main/collections/taskflow-api.postman_collection.json) from the GitHub repository. It preconfigures authentication and chains `project_id` and `task_id` automatically across all five requests.
+</Tip>
+
+## Complete the task lifecycle
+
+<Steps>
+  <Step title="Create a project">
+    Send a `POST` request to `/projects` with a `name` and an optional `description`. Save the `project_id` from the response because you need it in the next steps.
+
+    <CodeGroup>
+      ```bash cURL
+      curl --max-time 65 \
+        --request POST \
+        --url https://test-writechoice.onrender.com/projects \
+        --header "Authorization: Bearer tf-live-4a8f2c1e9b3d7e6a" \
+        --header "Content-Type: application/json" \
+        --data '{
+          "name": "API Documentation Revamp",
+          "description": "Rewriting public-facing API docs."
+        }'
+      ```
+
+      ```javascript JavaScript
+      // Create a project first; you need its project_id for every task request
+      const projectResponse = await fetch("https://test-writechoice.onrender.com/projects", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tf-live-4a8f2c1e9b3d7e6a",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          name: "API Documentation Revamp",
+          description: "Rewriting public-facing API docs.",
+        }),
+        signal: AbortSignal.timeout(65_000),
+      });
+
+      const project = await projectResponse.json();
+      console.log(project);
+      ```
+
+      ```python Python
+      import requests
+
+      # Allow 65s on the first request in case the server is waking from idle
+      project_response = requests.post(
+          "https://test-writechoice.onrender.com/projects",
+          headers={
+              "Authorization": "Bearer tf-live-4a8f2c1e9b3d7e6a",
+              "Content-Type": "application/json",
+          },
+          json={
+              "name": "API Documentation Revamp",
+              "description": "Rewriting public-facing API docs.",
+          },
+          timeout=65,
+      )
+
+      project = project_response.json()
+      print(project)
+      ```
+    </CodeGroup>
+
+    The API returns `201 Created` with your new project:
+
+    ```json
+    {
+      "project_id": "9811ce21-a60b-42cf-8b71-b7b0a598df06",
+      "name": "API Documentation Revamp",
+      "description": "Rewriting public-facing API docs.",
+      "created_at": "2026-11-27T21:35:56.753Z"
+    }
+    ```
+  </Step>
+
+  <Step title="Create a task in your project">
+    Use the `project_id` from Step 1 to create a task with `POST /tasks`. In the `cURL` example, replace `PROJECT_ID` with your returned `project_id`. Every new task starts with a `status` of `pending`.
+
+    <CodeGroup>
+      ```bash cURL
+      curl --max-time 65 \
+        --request POST \
+        --url https://test-writechoice.onrender.com/tasks \
+        --header "Authorization: Bearer tf-live-4a8f2c1e9b3d7e6a" \
+        --header "Content-Type: application/json" \
+        --data '{
+          "project_id": "PROJECT_ID",
+          "title": "Write quickstart guide",
+          "description": "Draft the five-minute onboarding tutorial."
+        }'
+      ```
+
+      ```javascript JavaScript
+      // New tasks always start with status: "pending"
+      const taskResponse = await fetch("https://test-writechoice.onrender.com/tasks", {
+        method: "POST",
+        headers: {
+          Authorization: "Bearer tf-live-4a8f2c1e9b3d7e6a",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          project_id: project.project_id,
+          title: "Write quickstart guide",
+          description: "Draft the five-minute onboarding tutorial.",
+        }),
+        signal: AbortSignal.timeout(65_000),
+      });
+
+      const task = await taskResponse.json();
+      console.log(task);
+      ```
+
+      ```python Python
+      project_id = project["project_id"]
+
+      # New tasks always start with status: "pending"
+      task_response = requests.post(
+          "https://test-writechoice.onrender.com/tasks",
+          headers={
+              "Authorization": "Bearer tf-live-4a8f2c1e9b3d7e6a",
+              "Content-Type": "application/json",
+          },
+          json={
+              "project_id": project_id,
+              "title": "Write quickstart guide",
+              "description": "Draft the five-minute onboarding tutorial.",
+          },
+          timeout=65,
+      )
+
+      task = task_response.json()
+      print(task)
+      ```
+    </CodeGroup>
+
+    Save the returned `task_id` from the `201 Created` response:
+
+    ```json
+    {
+      "task_id": "4fffa8d7-eaee-4f34-8777-f8fd49950fda",
+      "project_id": "9811ce21-a60b-42cf-8b71-b7b0a598df06",
+      "title": "Write quickstart guide",
+      "description": "Draft the five-minute onboarding tutorial.",
+      "status": "pending",
+      "created_at": "2026-11-27T21:35:58.603Z",
+      "updated_at": "2026-11-27T21:35:58.603Z"
+    }
+    ```
+  </Step>
+
+  <Step title="List tasks in the project">
+    Confirm your task appears in the project by calling `GET /projects/{project_id}/tasks`.
+
+    <CodeGroup>
+      ```bash cURL
+      curl --max-time 65 \
+        --request GET \
+        --url https://test-writechoice.onrender.com/projects/PROJECT_ID/tasks \
+        --header "Authorization: Bearer tf-live-4a8f2c1e9b3d7e6a"
+      ```
+
+      ```javascript JavaScript
+      const listResponse = await fetch(
+        `https://test-writechoice.onrender.com/projects/${project.project_id}/tasks`,
+        {
+          headers: {
+            Authorization: "Bearer tf-live-4a8f2c1e9b3d7e6a",
+          },
+          signal: AbortSignal.timeout(65_000),
+        }
+      );
+
+      console.log(await listResponse.json());
+      ```
+
+      ```python Python
+      list_response = requests.get(
+          f"https://test-writechoice.onrender.com/projects/{project_id}/tasks",
+          headers={"Authorization": "Bearer tf-live-4a8f2c1e9b3d7e6a"},
+          timeout=65,
+      )
+
+      print(list_response.json())
+      ```
+    </CodeGroup>
+
+    The API returns `200 OK` with `total: 1` and your task inside the `tasks` array.
+  </Step>
+
+  <Step title="Update the task status">
+    Move the task to `in_progress` by sending a `PATCH` request to `/tasks/{task_id}`. In the `cURL` example, replace `TASK_ID` with your returned `task_id`.
+
+    <CodeGroup>
+      ```bash cURL
+      curl --max-time 65 \
+        --request PATCH \
+        --url https://test-writechoice.onrender.com/tasks/TASK_ID \
+        --header "Authorization: Bearer tf-live-4a8f2c1e9b3d7e6a" \
+        --header "Content-Type: application/json" \
+        --data '{"status": "in_progress"}'
+      ```
+
+      ```javascript JavaScript
+      const patchResponse = await fetch(
+        `https://test-writechoice.onrender.com/tasks/${task.task_id}`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: "Bearer tf-live-4a8f2c1e9b3d7e6a",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status: "in_progress" }),
+          signal: AbortSignal.timeout(65_000),
+        }
+      );
+
+      console.log(await patchResponse.json());
+      ```
+
+      ```python Python
+      task_id = task["task_id"]
+
+      patch_response = requests.patch(
+          f"https://test-writechoice.onrender.com/tasks/{task_id}",
+          headers={
+              "Authorization": "Bearer tf-live-4a8f2c1e9b3d7e6a",
+              "Content-Type": "application/json",
+          },
+          json={"status": "in_progress"},
+          timeout=65,
+      )
+
+      print(patch_response.json())
+      ```
+    </CodeGroup>
+
+    Notice that `status` changes to `in_progress` and `updated_at` advances while `created_at` stays unchanged.
+  </Step>
+
+  <Step title="Delete the task">
+    Clean up your test task with `DELETE /tasks/{task_id}`.
+
+    <CodeGroup>
+      ```bash cURL
+      curl --max-time 65 \
+        --request DELETE \
+        --url https://test-writechoice.onrender.com/tasks/TASK_ID \
+        --header "Authorization: Bearer tf-live-4a8f2c1e9b3d7e6a"
+      ```
+
+      ```javascript JavaScript
+      const deleteResponse = await fetch(
+        `https://test-writechoice.onrender.com/tasks/${task.task_id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: "Bearer tf-live-4a8f2c1e9b3d7e6a",
+          },
+          signal: AbortSignal.timeout(65_000),
+        }
+      );
+
+      console.log(await deleteResponse.json());
+      ```
+
+      ```python Python
+      delete_response = requests.delete(
+          f"https://test-writechoice.onrender.com/tasks/{task_id}",
+          headers={"Authorization": "Bearer tf-live-4a8f2c1e9b3d7e6a"},
+          timeout=65,
+      )
+
+      print(delete_response.json())
+      ```
+    </CodeGroup>
+
+    The API returns `200 OK`:
+
+    ```json
+    {
+      "message": "Task '4fffa8d7-eaee-4f34-8777-f8fd49950fda' was successfully deleted."
+    }
+    ```
+  </Step>
+</Steps>
+
+## Next steps
+
+<CardGroup cols={2}>
+  <Card title="Understand the architecture" icon="sitemap" href="/concepts/architecture">
+    Learn how TaskFlow models projects, task statuses, and data constraints.
+  </Card>
+  <Card title="Handle errors and cold starts" icon="shield-check" href="/guides/handle-errors">
+    Build resilient HTTP clients with proper headers, timeouts, and error parsing.
+  </Card>
+</CardGroup>

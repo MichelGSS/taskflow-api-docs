@@ -1,0 +1,15 @@
+---
+title: Create a project
+description: Create a new project container and generate a project_id for organizing tasks.
+openapi: "POST /projects"
+---
+
+<Warning>
+  Save the returned `project_id` immediately. TaskFlow doesn't provide a `GET /projects` endpoint, so you can't look up lost project IDs later.
+</Warning>
+
+<Note>
+  TaskFlow trims leading and trailing whitespace from `name` and `description`. If you omit `description`, the server stores `null`.
+</Note>
+
+After you create a project, use its `project_id` to [create a task](/api-reference/tasks/create-task).

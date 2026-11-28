@@ -1,0 +1,15 @@
+---
+title: Update a task
+description: Update the status, title, or description of an existing task.
+openapi: "PATCH /tasks/{task_id}"
+---
+
+<Note>
+  **Recommended usage:** Provide at least one of `status`, `title`, or `description`. The live API accepts an empty JSON object (`{}`) or unrecognized fields with `200 OK` and refreshes `updated_at` without modifying task fields.
+</Note>
+
+- Allowed `status` values are `pending`, `in_progress`, and `done`. Transitions work in any direction.
+- Send `"description": null` to clear an existing task description.
+- Sending an empty `title` (`""`) returns `400 Bad Request`.
+
+When a task is no longer needed, remove it permanently with [Delete a task](/api-reference/tasks/delete-task).

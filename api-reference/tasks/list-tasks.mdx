@@ -1,0 +1,11 @@
+---
+title: List tasks in a project
+description: Retrieve all tasks belonging to a project, ordered by creation time.
+openapi: "GET /projects/{project_id}/tasks"
+---
+
+<Note>
+  This endpoint returns all tasks in the project in creation order and ignores query parameters (such as `?status=done`). Filter the `tasks` array client-side if you need a subset by status.
+</Note>
+
+If the project exists but contains no tasks, the API returns `200 OK` with `total: 0` and an empty `tasks` array. To update a task's status or details, call [Update a task](/api-reference/tasks/update-task).

@@ -1,0 +1,87 @@
+---
+title: Handle errors and cold starts
+description: Parse TaskFlow error responses safely, avoid malformed-JSON pitfalls, and configure timeouts for cold starts.
+icon: shield-check
+---
+
+TaskFlow returns structured JSON errors for standard validation, authentication, and lookup failures. Use these patterns to keep your integration resilient.
+
+## Set the Content-Type header on writes
+
+Always include `Content-Type: application/json` on `POST` and `PATCH` requests. If you omit this header, the server skips JSON body parsing and rejects the request with `400 Bad Request` (`The 'name' field is required...` or `The 'project_id' field is required.`).
+
+## Guard against non-JSON error bodies
+
+Standard API errors return JSON with `error` and `message` keys. However, sending syntactically invalid JSON (for example, a trailing comma) causes the server's JSON parser to return an HTML `400 Bad Request` page instead of JSON.
+
+Check the response `Content-Type` header before calling `response.json()` so your client doesn't throw a secondary JSON parse error:
+
+<CodeGroup>
+  ```javascript JavaScript
+  async function taskflowRequest(path, options = {}) {
+    const response = await fetch(`https://test-writechoice.onrender.com${path}`, {
+      ...options,
+      // Allow 65s so initial requests survive cold starts
+      signal: options.signal ?? AbortSignal.timeout(65_000),
+      headers: {
+        Authorization: `Bearer ${process.env.TASKFLOW_API_KEY}`,
+        // The server skips body parsing without Content-Type on writes
+        ...(options.body ? { "Content-Type": "application/json" } : {}),
+        ...options.headers,
+      },
+    });
+
+    // Malformed JSON triggers an HTML 400 page, so check Content-Type first
+    const contentType = response.headers.get("content-type") || "";
+    const payload = contentType.includes("application/json")
+      ? await response.json()
+      : { error: response.statusText, message: await response.text() };
+
+    if (!response.ok) {
+      throw new Error(`${response.status} ${payload.error}: ${payload.message}`);
+    }
+
+    return payload;
+  }
+  ```
+
+  ```python Python
+  import os
+  import requests
+
+
+  def taskflow_request(method: str, path: str, json_body: dict | None = None) -> dict:
+      response = requests.request(
+          method=method,
+          url=f"https://test-writechoice.onrender.com{path}",
+          headers={
+              "Authorization": f"Bearer {os.environ['TASKFLOW_API_KEY']}",
+              "Content-Type": "application/json",
+          },
+          json=json_body,
+          timeout=65,  # Covers the 60s cold-start window
+      )
+
+      # Guard against HTML 400 error pages before calling response.json()
+      content_type = response.headers.get("content-type", "")
+      if "application/json" in content_type:
+          payload = response.json()
+      else:
+          payload = {"error": response.reason, "message": response.text}
+
+      if not response.ok:
+          raise RuntimeError(f"{response.status_code} {payload.get('error')}: {payload.get('message')}")
+
+      return payload
+  ```
+</CodeGroup>
+
+## Handle cold starts
+
+When the API hasn't received traffic recently, the first request can take up to 60 seconds while the server wakes up. Subsequent requests typically complete in under 300 milliseconds.
+
+Follow these guidelines in your client:
+
+- **Increase your request timeout:** Configure at least a **65-second** timeout (`AbortSignal.timeout(65_000)` in Node.js, `timeout=65` in Python, or `--max-time 65` in `cURL`) instead of short 5-second or 10-second defaults.
+- **Warm up before timed runs:** If you run an automated test suite or demo, issue an initial authenticated request before measuring latency on subsequent calls.
+- **Inspect the full error catalog:** See the [Error reference](/api-reference/errors) for every documented `400`, `401`, and `404` message.

@@ -1,0 +1,162 @@
+---
+title: Manage the task lifecycle
+description: Create projects, add and filter tasks, update statuses or descriptions, and delete completed work.
+icon: list-check
+---
+
+Use these practical patterns to manage projects and tasks reliably in your application.
+
+## Store project IDs on creation
+
+Persist `project_id` as soon as `POST /projects` succeeds (see [Resource hierarchy](/concepts/architecture#resource-hierarchy)).
+
+<CodeGroup>
+  ```javascript JavaScript
+  const res = await fetch("https://test-writechoice.onrender.com/projects", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.TASKFLOW_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      name: "Q4 Release Checklist",
+      description: "Launch tasks for the v2 release.",
+    }),
+    signal: AbortSignal.timeout(65_000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Project creation failed: ${res.status}`);
+  }
+
+  const { project_id } = await res.json();
+  // Persist project_id in your database or configuration
+  ```
+
+  ```python Python
+  import os
+  import requests
+
+  res = requests.post(
+      "https://test-writechoice.onrender.com/projects",
+      headers={
+          "Authorization": f"Bearer {os.environ['TASKFLOW_API_KEY']}",
+          "Content-Type": "application/json",
+      },
+      json={
+          "name": "Q4 Release Checklist",
+          "description": "Launch tasks for the v2 release.",
+      },
+      timeout=65,
+  )
+  res.raise_for_status()
+
+  project_id = res.json()["project_id"]
+  # Persist project_id in your database or configuration
+  ```
+</CodeGroup>
+
+## Filter tasks by status on the client
+
+`GET /projects/{project_id}/tasks` returns every task in a project and ignores query parameters such as `?status=done`. Filter the returned `tasks` array in your client code instead:
+
+<CodeGroup>
+  ```javascript JavaScript
+  const res = await fetch(
+    `https://test-writechoice.onrender.com/projects/${project_id}/tasks`,
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.TASKFLOW_API_KEY}`,
+      },
+      signal: AbortSignal.timeout(65_000),
+    }
+  );
+
+  const { tasks } = await res.json();
+  // Filter locally because the endpoint always returns every task in the project
+  const activeTasks = tasks.filter((task) => task.status !== "done");
+  ```
+
+  ```python Python
+  res = requests.get(
+      f"https://test-writechoice.onrender.com/projects/{project_id}/tasks",
+      headers={"Authorization": f"Bearer {os.environ['TASKFLOW_API_KEY']}"},
+      timeout=65,
+  )
+
+  tasks = res.json()["tasks"]
+  # Filter locally because the endpoint always returns every task in the project
+  active_tasks = [task for task in tasks if task["status"] != "done"]
+  ```
+</CodeGroup>
+
+## Update fields or clear a description
+
+Send a `PATCH /tasks/{task_id}` request with any combination of `status`, `title`, and `description` (replace `TASK_ID` with your task's UUID):
+
+- **Advance a task:** Send `{"status": "in_progress"}` or `{"status": "done"}`.
+- **Reopen a task:** Send `{"status": "pending"}` or `{"status": "in_progress"}`.
+- **Clear a description:** Send `{"description": null}`.
+
+<CodeGroup>
+  ```bash cURL
+  curl --max-time 65 \
+    --request PATCH \
+    --url https://test-writechoice.onrender.com/tasks/TASK_ID \
+    --header "Authorization: Bearer $TASKFLOW_API_KEY" \
+    --header "Content-Type: application/json" \
+    --data '{
+      "status": "done",
+      "description": null
+    }'
+  ```
+
+  ```javascript JavaScript
+  // Send null to clear an existing description while marking the task done
+  const res = await fetch("https://test-writechoice.onrender.com/tasks/TASK_ID", {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${process.env.TASKFLOW_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      status: "done",
+      description: null,
+    }),
+    signal: AbortSignal.timeout(65_000),
+  });
+
+  const updatedTask = await res.json();
+  ```
+
+  ```python Python
+  import os
+  import requests
+
+  # Passing None serializes to JSON null and clears the stored description
+  res = requests.patch(
+      "https://test-writechoice.onrender.com/tasks/TASK_ID",
+      headers={
+          "Authorization": f"Bearer {os.environ['TASKFLOW_API_KEY']}",
+          "Content-Type": "application/json",
+      },
+      json={
+          "status": "done",
+          "description": None,
+      },
+      timeout=65,
+  )
+
+  updated_task = res.json()
+  ```
+</CodeGroup>
+
+<Note>
+  Sending an empty `title` (`""`) or an invalid `status` returns `400 Bad Request`. Always validate status values against `pending`, `in_progress`, and `done` before calling `PATCH`.
+</Note>
+
+## Delete tasks safely
+
+`DELETE /tasks/{task_id}` removes a task permanently and returns `200 OK` with a confirmation message. Repeating the same `DELETE` request returns `404 Not Found`.
+
+If your client retries failed network requests, treat `404` on `DELETE` as already deleted when you know the `task_id` existed earlier.

@@ -1,0 +1,22 @@
+---
+title: Changelog
+description: Release history and updates for the TaskFlow API and developer documentation.
+icon: clock-rotate-left
+---
+
+Track API releases, schema updates, and documentation improvements.
+
+<Update label="v1.0.0" description="Initial API release" tags={["API", "Release"]}>
+  Initial public release of the **TaskFlow API** (`https://test-writechoice.onrender.com`).
+
+  ### Endpoints
+  - `POST /projects`: Create a project and generate a `project_id`.
+  - `POST /tasks`: Create a task inside an existing project with an initial status of `pending`.
+  - `GET /projects/{project_id}/tasks`: List all tasks in a project in creation order.
+  - `PATCH /tasks/{task_id}`: Update `status` (`pending`, `in_progress`, `done`), `title`, or `description` (supports `null` to clear).
+  - `DELETE /tasks/{task_id}`: Permanently delete a task.
+
+  ### Authentication and developer portal
+  - Bearer token authentication (`Authorization: Bearer <api_key>`) enforced across all routes.
+  - Strict OpenAPI 3.1.0 specification with interactive Mintlify playground and `cURL`, `JavaScript`, and `Python` code samples.
+</Update>

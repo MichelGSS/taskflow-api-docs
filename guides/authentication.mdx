@@ -1,0 +1,80 @@
+---
+title: Authenticate API requests
+description: Send valid Bearer credentials, store your API key securely, and resolve 401 Unauthorized errors.
+icon: key
+---
+
+Every TaskFlow endpoint requires Bearer token authentication. The API checks your `Authorization` header before routing any request, so unauthenticated calls always return `401 Unauthorized`.
+
+## Pass your API key
+
+Include the `Authorization` header with the `Bearer` prefix on every request. Replace `PROJECT_ID` with an existing `project_id` from `POST /projects`:
+
+<CodeGroup>
+  ```bash cURL
+  curl --max-time 65 \
+    --request GET \
+    --url https://test-writechoice.onrender.com/projects/PROJECT_ID/tasks \
+    --header "Authorization: Bearer $TASKFLOW_API_KEY"
+  ```
+
+  ```javascript JavaScript
+  // Pass the Bearer token on every call; auth runs before route matching
+  const response = await fetch(
+    "https://test-writechoice.onrender.com/projects/PROJECT_ID/tasks",
+    {
+      headers: {
+        Authorization: `Bearer ${process.env.TASKFLOW_API_KEY}`,
+      },
+      signal: AbortSignal.timeout(65_000),
+    }
+  );
+  ```
+
+  ```python Python
+  import os
+  import requests
+
+  # Allow 65s in case the server is waking from idle
+  response = requests.get(
+      "https://test-writechoice.onrender.com/projects/PROJECT_ID/tasks",
+      headers={"Authorization": f"Bearer {os.environ['TASKFLOW_API_KEY']}"},
+      timeout=65,
+  )
+  ```
+</CodeGroup>
+
+## Store your key in an environment variable
+
+Avoid hardcoding API keys in source control. Export your key as an environment variable before running scripts or tests:
+
+<Tabs>
+  <Tab title="macOS and Linux">
+    ```bash
+    export TASKFLOW_API_KEY="tf-live-4a8f2c1e9b3d7e6a"
+    ```
+  </Tab>
+  <Tab title="Windows PowerShell">
+    ```powershell
+    $env:TASKFLOW_API_KEY = "tf-live-4a8f2c1e9b3d7e6a"
+    ```
+  </Tab>
+</Tabs>
+
+## Troubleshoot 401 Unauthorized errors
+
+When authentication fails, TaskFlow returns status `401` with this JSON payload:
+
+```json
+{
+  "error": "Unauthorized",
+  "message": "Missing or invalid API key. Provide a valid key in the Authorization header as: Bearer <api_key>"
+}
+```
+
+Check these common causes if you see a `401` response:
+
+- **Missing `Bearer ` prefix:** Sending `Authorization: tf-live-4a8f2c1e9b3d7e6a` without `Bearer ` fails. Always include a single space between `Bearer` and your key.
+- **Trailing whitespace or quotes:** Verify your environment variable doesn't include extra quotes or newline characters.
+- **Wrong header name:** Use `Authorization`, not `X-API-Key` or `api_key`.
+- **Testing an unknown route without credentials:** Because authentication runs before routing, an unauthenticated request to any path returns `401` rather than `404`.
